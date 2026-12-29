@@ -1,0 +1,6 @@
+# Never commit camera configs, logs or source
+restreamer_cameras.json
+*.log
+*.log.*
+*.py
+*.pyc

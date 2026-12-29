@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winstream demo</title>
+  <meta name="description" content="See how Winstream relays camera video from a local network to a streaming server, and what happens when you unplug a camera.">
+  <link rel="canonical" href="https://nish8d.github.io/winstreamapp/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#080b08">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nish8d.github.io/winstreamapp/">
+  <meta property="og:title" content="Winstream demo: unplug a camera and watch it recover">
+  <meta property="og:description" content="A pixel-art look at a Windows service that keeps camera streams alive.">
+  <meta property="og:image" content="https://nish8d.github.io/winstreamapp/assets/winstream-demo-poster.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/jbm-400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Same origin as the portfolio, so a theme picked there applies here too.
+    try { var th = localStorage.getItem('theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <p class="shell"><span class="prompt">nishad@portfolio:~$</span> ./winstream --demo</p>
+    <h1>Winstream</h1>
+    <p>A Windows service that sends camera video from a local network to a streaming server, and brings a stream back by itself when something breaks.</p>
+
+    <section id="simulation" aria-label="Simulation">
+      <p id="caption"></p>
+      <div class="legend" aria-hidden="true">
+        <span>on site</span><span class="proto">RTSP →</span><span>Windows PC</span><span class="proto">RTMP →</span><span>server</span>
+      </div>
+      <div class="scene-wrap">
+        <div id="scene">
+          <canvas id="canvas" role="img" aria-label="Five cameras send video to a Windows PC running Winstream, which passes it on to a server showing the same five pictures."></canvas>
+          <p id="pc-label">Winstream<br><span id="live-count">5/5 live</span></p>
+          <p id="net-label" aria-hidden="true">internet</p>
+        </div>
+      </div>
+      <div id="log" aria-label="Relay log"></div>
+      <p class="controls"><button type="button" class="cmd" id="play">pause</button> <span class="dim">Simulation at 4× speed. The retry rules are the real ones. Loading Bay's outage repeats a recorded run.</span></p>
+    </section>
+
+    <section id="how">
+      <h2>What you're looking at</h2>
+      <ul>
+        <li>Each camera offers its video on the local network over RTSP. The server is somewhere else and usually has no way in.</li>
+        <li>Winstream runs on a PC there. It takes each stream and pushes it out to the server over RTMP.</li>
+        <li>The video inside is copied, not re-encoded, so the picture stays the same and the PC does very little work.</li>
+        <li>Every camera has its own process and its own retry timer, so one failure never stops the others.</li>
+      </ul>
+    </section>
+
+    <section id="recording">
+      <h2>The real thing</h2>
+      <p>This is a recording of the actual relay, with five test-pattern cameras. Loading Bay's feed is cut on purpose. The tiles show what reached the server, and the log is the relay's own.</p>
+      <video src="assets/winstream-demo.mp4" poster="assets/winstream-demo-poster.jpg" width="1920" height="1080" controls muted playsinline preload="none"></video>
+    </section>
+
+    <section id="results">
+      <h2>Test results</h2>
+      <dl>
+        <div><dt>~70 hours</dt><dd>non-stop with 50 cameras: no restarts, no errors</dd></div>
+        <div><dt>33 s</dt><dd>to bring all 50 back after a 60 s outage of every camera</dd></div>
+        <div><dt>17 MB</dt><dd>of memory per camera, and about 1% of one CPU core</dd></div>
+      </dl>
+      <p class="dim">Measured on a Ryzen 7 4800HS laptop with simulated 1080p cameras at 6 Mbps, without re-encoding.</p>
+    </section>
+  </main>
+
+  <footer id="statusbar">
+    <span class="sb-session">[ws]</span>
+    <nav aria-label="Links">
+      <a href="https://nish8d.github.io/">0:portfolio</a>
+      <a href="#simulation">1:demo</a>
+      <a href="#recording">2:recording</a>
+      <a href="https://github.com/nish8d/winstreamapp">3:github</a>
+    </nav>
+  </footer>
+  <noscript><p>The simulation needs JavaScript. The recording and results work without it.</p></noscript>
+  <script src="js/sim.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
